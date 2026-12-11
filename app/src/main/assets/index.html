@@ -6,9 +6,9 @@
 <title>Blok Ustası</title>
 <meta name="claude:search" content="Türkçe, reklamsız 8x8 blok bulmaca oyunu. Alttaki üç parçayı tahtaya sürükleyip dolan satır ve sütunları patlatırsın; art arda patlatınca kombo puanı gelir. Mavi zemin üzerinde kabartmalı renkli bloklar, taçlı rekor, ayarlar, geliştirici ve güncelleme bölümü var.">
 <style>
-:root{--bg1:#4d6fd0;--bg2:#2c3f94;--board:#1b2559;--cell:#25316d;--ink:#fff;--muted:#b9c6f2;--gold:#ffc93c;--panel:#2a3a86;--fd:"Arial Rounded MT Bold","Baloo 2","Nunito",system-ui,sans-serif;color-scheme:dark}
+:root{--bg1:#4d6fd0;--bg2:#2c3f94;--board:#1b2559;--cell:#222c62;--ink:#fff;--muted:#b9c6f2;--gold:#ffc93c;--panel:#2a3a86;--fd:"Arial Rounded MT Bold","Baloo 2","Nunito",system-ui,sans-serif;color-scheme:dark}
 /* Tek ekran: üst çubuk (taç/rekor, ayar), büyük puan, 8x8 tahta, 3 parçalık tepsi */
-html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font-family:var(--fd);overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden;touch-action:none}
+html,body{height:100%;margin:0;background:#3a52ad;color:var(--ink);font-family:var(--fd);overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden;touch-action:none}
 *{box-sizing:border-box}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .score{text-align:center;font-size:56px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(0,0,0,.25);margin-top:-4px}
 #wrap{position:relative;width:100%;max-width:min(100%,calc(100dvh - 330px));aspect-ratio:1;align-self:center}
 #board{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:6px;background:var(--board);border-radius:10px;box-shadow:0 0 0 3px #142049,0 12px 30px rgba(0,0,0,.35)}
-.c{position:relative;border-radius:3px;background:var(--cell);box-shadow:inset 0 2px 3px rgba(0,0,0,.35)}
+.c{position:relative;border-radius:3px;background:var(--cell);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
 .b{border-radius:4px;background:var(--c);box-shadow:none;border-style:solid;border-width:calc(var(--s,40px)*.14);border-top-color:color-mix(in srgb,var(--c),#fff 42%);border-left-color:color-mix(in srgb,var(--c),#fff 20%);border-right-color:color-mix(in srgb,var(--c),#000 22%);border-bottom-color:color-mix(in srgb,var(--c),#000 38%)}
 .c.ghost{opacity:.42}
 .c.lit{animation:glow .5s ease-in-out infinite alternate}
@@ -69,6 +69,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pc{display:grid;gap:1px}
 .pc i{width:var(--m);height:var(--m)}
 .pc i.b{--s:var(--m);border-radius:3px}
+.calm .c.lit{animation:none;filter:brightness(1.2)}
+.calm .c.pop{animation:calmpop .22s ease-out forwards;animation-delay:0ms!important}
+@keyframes calmpop{to{opacity:0}}
+.calm .slot.in .pc{animation:calmin .2s ease-out both;animation-delay:0ms}
+@keyframes calmin{from{opacity:0}}
+.calm .fx{animation:calmfx .9s ease-out forwards}
+.calm .fx .w{font-size:36px}
+@keyframes calmfx{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
 #float{position:fixed;left:0;top:0;pointer-events:none;z-index:20;display:none;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
 #float .pc i.b{border-radius:4px}
 </style>
@@ -124,7 +132,7 @@ const A=window.Android||null;
 const VERSION=A&&A.versionName?A.versionName():'web';
 const VCODE=A&&A.versionCode?+A.versionCode():0;
 
-let S={board:Array(64).fill(null),tray:[null,null,null],score:0,best:0,combo:0,since:0,over:false,sound:true,vibe:true,inGame:false};
+let S={board:Array(64).fill(null),tray:[null,null,null],score:0,best:0,combo:0,since:0,over:false,sound:true,vibe:true,fx:false,inGame:false};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.board)&&d.board.length===64)Object.assign(S,d)}catch(e){}
 try{const old=JSON.parse(localStorage.getItem('blokUstasi.v1'));if(old&&old.best>S.best)S.best=old.best}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -215,7 +223,7 @@ let shown=0,tick=null;
 function renderScore(instant){
   $('best').textContent=S.best;$('hbest').textContent=S.best;
   clearInterval(tick);
-  if(instant||S.score<shown){shown=S.score;$('score').textContent=shown;return}
+  if(instant||!S.fx||S.score<shown){shown=S.score;$('score').textContent=shown;return}
   tick=setInterval(()=>{shown+=Math.max(1,Math.ceil((S.score-shown)/6));if(shown>=S.score){shown=S.score;clearInterval(tick)}$('score').textContent=shown},30);
 }
 
@@ -313,6 +321,7 @@ function settingsHtml(){
   const u=upd.state==='new'?`<button class="btn g" data-act="download">Güncelle (${upd.ver})</button>`:`<button class="btn small" data-act="check">${upd.state==='busy'?'Denetleniyor…':'Güncellemeleri denetle'}</button>`;
   return `<h2>Ayarlar</h2>
   <div class="row">Ses<button class="tg" role="switch" aria-checked="${S.sound}" data-act="sound" aria-label="Ses"></button></div>
+  <div class="row"><div>Hareketli efektler<small>Kapalıyken patlamalar ve yazılar sade görünür</small></div><button class="tg" role="switch" aria-checked="${S.fx}" data-act="fx" aria-label="Hareketli efektler"></button></div>
   <div class="row">Titreşim<button class="tg" role="switch" aria-checked="${S.vibe}" data-act="vibe" aria-label="Titreşim"></button></div>
   ${inGame?'<button class="btn" data-act="restart">Yeniden başlat</button><button class="btn" data-act="home">Ana menü</button>':''}
   <div class="sec">GÜNCELLE</div>
@@ -347,6 +356,7 @@ document.addEventListener('click',e=>{
     case 'settings':openOv(settingsHtml());break;
     case 'close':closeOv();break;
     case 'sound':S.sound=!S.sound;save();refreshSettings();tone(600,.05);break;
+    case 'fx':S.fx=!S.fx;applyFx();save();refreshSettings();break;
     case 'vibe':S.vibe=!S.vibe;save();refreshSettings();buzz(30);break;
     case 'restart':openOv(`<h2>Baştan başlansın mı?</h2><p class="note">Şu anki ${S.score} puanlık oyun silinir.</p><button class="btn g" data-act="again">Baştan başla</button><button class="btn" data-act="settings">Vazgeç</button>`);break;
     case 'again':startNew();break;
@@ -365,6 +375,8 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 window.onAndroidBack=()=>{if(ov.classList.contains('on')&&!S.over){closeOv();return true}if($('game').classList.contains('on')){closeOv();show('home');return true}return false};
 
+function applyFx(){document.body.classList.toggle('calm',!S.fx)}
+applyFx();
 renderScore(true);
 $('playBtn').textContent=S.inGame&&!S.over?'Devam et':'Oyna';
 if(VERSION!=='web')setTimeout(()=>checkUpdate(true),1500);

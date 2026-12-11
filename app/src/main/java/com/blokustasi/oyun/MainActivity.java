@@ -48,12 +48,12 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         Window w = getWindow();
         if (Build.VERSION.SDK_INT >= 21) {
-        w.setStatusBarColor(Color.parseColor("#4D6FD0"));
-        w.setNavigationBarColor(Color.parseColor("#2C3F94"));
+        w.setStatusBarColor(Color.parseColor("#3A52AD"));
+        w.setNavigationBarColor(Color.parseColor("#3A52AD"));
         }
 
         web = new WebView(this);
-        web.setBackgroundColor(Color.parseColor("#3A55B2"));
+        web.setBackgroundColor(Color.parseColor("#3A52AD"));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
