@@ -3,5 +3,5 @@
         <item name="android:windowBackground">@color/zemin</item>
         <item name="android:statusBarColor">@color/zemin</item>
     </style>
-    <color name="zemin">#0F2E2C</color>
+    <color name="zemin">#3A55B2</color>
 </resources>

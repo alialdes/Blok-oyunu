@@ -9,6 +9,8 @@
 2. Gradle eşitlemesi bitince: Build > Build App Bundle(s) / APK(s) > Build APK(s).
 3. APK: `app/build/outputs/apk/debug/app-debug.apk`. Telefona at, "bilinmeyen kaynaklardan yükleme"ye izin verip kur.
 
+**En son APK:** https://github.com/alialdes/Blok-oyunu/releases/latest/download/BlokUstasi.apk
+
 **Yol 2 – GitHub (bilgisayarsız da olur):**
 1. Bu klasörü yeni bir GitHub deposuna yükle.
 2. Actions sekmesinde "APK derle" kendiliğinden çalışır (birkaç dakika).

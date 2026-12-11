@@ -1,5 +1,8 @@
 name: APK derle
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -9,12 +12,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
-      - run: chmod +x gradlew && ./gradlew assembleRelease
+      - name: İmza anahtarı (varsa)
+        env: { KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}" }
+        run: if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/imza.jks; fi
+      - env: { KEYSTORE_PASS: "${{ secrets.KEYSTORE_PASS }}" }
+        run: chmod +x gradlew && ./gradlew assembleRelease -PvCode=${{ github.run_number }}
       - run: cp app/build/outputs/apk/release/*.apk BlokUstasi.apk
       - uses: actions/upload-artifact@v4
         with: { name: BlokUstasi-apk, path: BlokUstasi.apk }
-      - name: Son sürümü yayımla
+      - name: Yeni sürümü yayımla
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           gh release delete son-surum --yes --cleanup-tag || true
-          gh release create son-surum BlokUstasi.apk --title "Blok Ustası" --notes "Telefona indirip kur. Reklamsız, internet izni yok." --target "${{ github.sha }}"
+          gh release create "v1.${{ github.run_number }}" BlokUstasi.apk --latest \
+            --title "Blok Ustası 1.${{ github.run_number }}" \
+            --notes "Telefona indirip kur. Önceki sürümün üstüne kurulur, rekorun silinmez." \
+            --target "${{ github.sha }}"
