@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
             try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return "1.0"; }
         }
         @JavascriptInterface public int versionCode() {
-            try { PackageInfo p = getPackageManager().getPackageInfo(getPackageName(), 0); return (int) p.getLongVersionCode(); } catch (Exception e) { return 1; }
+            try { PackageInfo p = getPackageManager().getPackageInfo(getPackageName(), 0); return Build.VERSION.SDK_INT >= 28 ? (int) p.getLongVersionCode() : p.versionCode; } catch (Exception e) { return 1; }
         }
         @JavascriptInterface public void openUrl(String url) {
             if (url == null || !url.startsWith("https://github.com/")) return; // yalnızca GitHub bağlantıları
@@ -35,7 +35,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void vibrate(int ms) {
             try {
                 Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
-                if (v != null) v.vibrate(VibrationEffect.createOneShot(Math.max(1, Math.min(ms, 300)), VibrationEffect.DEFAULT_AMPLITUDE));
+                int d = Math.max(1, Math.min(ms, 300));
+                if (v == null) return;
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(d, VibrationEffect.DEFAULT_AMPLITUDE));
+                else v.vibrate(d);
             } catch (Exception ignored) {}
         }
     }
@@ -44,8 +47,10 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Window w = getWindow();
+        if (Build.VERSION.SDK_INT >= 21) {
         w.setStatusBarColor(Color.parseColor("#4D6FD0"));
         w.setNavigationBarColor(Color.parseColor("#2C3F94"));
+        }
 
         web = new WebView(this);
         web.setBackgroundColor(Color.parseColor("#3A55B2"));

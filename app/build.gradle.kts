@@ -10,7 +10,7 @@ android {
     compileSdk = 35
     defaultConfig {
         applicationId = "com.blokustasi.oyun"
-        minSdk = 26
+        minSdk = 21
         targetSdk = 35
         versionCode = vCode
         versionName = "1.$vCode"
